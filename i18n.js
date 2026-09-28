@@ -100,6 +100,7 @@
   const setAll = (selector, values, asHtml = false) => document.querySelectorAll(selector).forEach((element, index) => { if (values[index] !== undefined) element[asHtml ? "innerHTML" : "textContent"] = values[index]; });
   const setAttr = (selector, attribute, value) => { const element = document.querySelector(selector); if (element) element.setAttribute(attribute, value); };
   const setButton = (selector, value) => { const element = document.querySelector(selector); if (!element) return; const icon = element.querySelector("svg"); element.textContent = value; if (icon) element.appendChild(icon); };
+  const faqToggleLabels = { cs: "Otevřít nebo zavřít odpověď", sk: "Otvoriť alebo zavrieť odpoveď", en: "Open or close answer", de: "Antwort öffnen oder schließen" };
 
   const applyLanguage = (language) => {
     const selected = languages[language] ? language : "cs";
@@ -107,7 +108,17 @@
     const currentFlag = document.getElementById("languageCurrentFlag");
     if (currentFlag) { currentFlag.src = current.flag; currentFlag.alt = current.label; }
     document.documentElement.lang = selected;
+    const languageUrls = {
+      cs: "https://plotynaplava.cz/",
+      sk: "https://plotynaplava.cz/?lang=sk",
+      en: "https://plotynaplava.cz/?lang=en",
+      de: "https://plotynaplava.cz/?lang=de",
+    };
+    const languageUrl = languageUrls[selected] || languageUrls.cs;
+    setAttr("link[rel='canonical']", "href", languageUrl);
+    setAttr("meta[property='og:url']", "content", languageUrl);
     document.querySelectorAll(".language-option").forEach((option) => { const active = option.dataset.language === selected; option.classList.toggle("is-active", active); option.setAttribute("aria-selected", String(active)); });
+    document.querySelectorAll(".faq__toggle").forEach((button) => button.setAttribute("aria-label", faqToggleLabels[selected]));
     window.siteCopy = interfaceTranslations[selected] || interfaceTranslations.cs;
     if (selected === "cs") return;
 

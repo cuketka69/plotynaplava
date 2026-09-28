@@ -36,22 +36,26 @@
 const toggle = document.getElementById("navToggle");
 const nav = document.getElementById("nav");
 if (toggle && nav) {
+  const setNavOpen = (open) => {
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
   toggle.addEventListener("click", (e) => {
     e.stopPropagation();
-    nav.classList.toggle("is-open");
+    setNavOpen(!nav.classList.contains("is-open"));
   });
   nav.addEventListener("click", (e) => {
-    if (e.target.classList.contains("nav__link")) nav.classList.remove("is-open");
+    if (e.target.classList.contains("nav__link")) setNavOpen(false);
   });
   // klik mimo menu i tlačítko → zavřít
   document.addEventListener("click", (e) => {
     if (nav.classList.contains("is-open") && !nav.contains(e.target) && !toggle.contains(e.target)) {
-      nav.classList.remove("is-open");
+      setNavOpen(false);
     }
   });
   // Escape → zavřít
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") nav.classList.remove("is-open");
+    if (e.key === "Escape") setNavOpen(false);
   });
 }
 
@@ -295,6 +299,7 @@ if (lb && lightboxImgs.length) {
   let current = 0;
   let activeImgs = galleryImgs;
   let single = false; // jednotlivý obrázek bez šipek (karty Naše služby)
+  let lastTrigger = null;
 
   const show = (i) => {
     current = (i + activeImgs.length) % activeImgs.length;
@@ -302,6 +307,7 @@ if (lb && lightboxImgs.length) {
     lbCounter.textContent = `${current + 1} / ${activeImgs.length}`;
   };
   const open = (el, singleMode = false) => {
+    lastTrigger = el;
     single = singleMode;
     activeImgs = singleMode ? [el] : galleryImgs;
     current = Math.max(0, activeImgs.indexOf(el));
@@ -310,17 +316,27 @@ if (lb && lightboxImgs.length) {
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    lb.focus({ preventScroll: true });
   };
   const close = () => {
     lb.classList.remove("is-open");
     lb.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    lastTrigger?.focus?.({ preventScroll: true });
+    lastTrigger = null;
   };
 
-  lightboxImgs.forEach((el) =>
-    // obrázky z karet (Naše služby) otevři jako jednotlivé, bez přepínání
-    el.addEventListener("click", () => open(el, el.classList.contains("card__img") || el.classList.contains("about__img")))
-  );
+  lightboxImgs.forEach((el) => {
+    // Obrázky z karet (Naše služby) otevři jako jednotlivé, bez přepínání.
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+    const activate = () => open(el, el.classList.contains("card__img") || el.classList.contains("about__img"));
+    el.addEventListener("click", activate);
+    el.addEventListener("keydown", (event) => {
+      if (!["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      activate();
+    });
+  });
   document.getElementById("lbClose").addEventListener("click", close);
   document.getElementById("lbPrev").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -728,6 +744,7 @@ if (form) {
     root.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
     panel.setAttribute("aria-hidden", "true");
+    toggle.focus({ preventScroll: true });
   };
   closeButton?.addEventListener("click", close);
   toggle.addEventListener("click", () =>
@@ -894,6 +911,12 @@ if (form) {
     const question = item.querySelector(".faq__q");
     const toggle = item.querySelector(".faq__toggle");
     if (!question || !toggle) return;
+    const answer = item.querySelector(".faq__answer");
+    if (answer) {
+      const answerId = `faq-answer-${[...document.querySelectorAll(".faq__item")].indexOf(item) + 1}`;
+      answer.id = answerId;
+      toggle.setAttribute("aria-controls", answerId);
+    }
 
     const setOpen = (open) => {
       item.classList.toggle("is-open", open);

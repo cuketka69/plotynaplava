@@ -11,6 +11,11 @@
   <link rel="icon" type="image/png" href="favicon.png?v=6" />
   <link rel="shortcut icon" href="favicon.png?v=6" />
   <link rel="canonical" href="https://plotynaplava.cz/" />
+  <link rel="alternate" hreflang="cs-CZ" href="https://plotynaplava.cz/" />
+  <link rel="alternate" hreflang="sk-SK" href="https://plotynaplava.cz/?lang=sk" />
+  <link rel="alternate" hreflang="en" href="https://plotynaplava.cz/?lang=en" />
+  <link rel="alternate" hreflang="de" href="https://plotynaplava.cz/?lang=de" />
+  <link rel="alternate" hreflang="x-default" href="https://plotynaplava.cz/" />
 
 
   <!-- Open Graph / Facebook -->
@@ -164,7 +169,7 @@
 
       <a href="#kontakt" class="btn btn--primary header__cta">NEZÁVAZNÁ POPTÁVKA</a>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-controls="nav" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -704,7 +709,7 @@
   </footer>
 
   <!-- ===== LIGHTBOX MODAL ===== -->
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Náhled realizace">
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Náhled realizace" tabindex="-1">
     <button class="lightbox__close" id="lbClose" aria-label="Zavřít">&times;</button>
     <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" aria-label="Předchozí">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -748,18 +753,18 @@
 
   <!-- ===== AI CHAT ===== -->
   <div class="chat" id="chat">
-    <button class="chat__toggle" id="chatToggle" aria-label="Otevřít chat" aria-expanded="false">
+    <button class="chat__toggle" id="chatToggle" aria-label="Otevřít chat" aria-controls="chatPanel" aria-expanded="false">
       <img class="chat__toggle-open" src="plotymaskot.webp" alt="" width="54" height="54" />
       <svg class="chat__toggle-close" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
 
-    <div class="chat__panel" id="chatPanel" role="dialog" aria-label="Chat s asistentem" aria-hidden="true">
+    <div class="chat__panel" id="chatPanel" role="dialog" aria-labelledby="chatTitle" aria-hidden="true">
       <div class="chat__head">
         <span class="chat__avatar" aria-hidden="true">
           <img src="plotymaskot.webp" alt="" width="34" height="34" />
         </span>
         <div class="chat__head-text">
-          <strong>Asistent Ploty Náplava</strong>
+          <strong id="chatTitle">Asistent Ploty Náplava</strong>
           <small><span class="chat__status" aria-hidden="true"></span>Online · poradí s plotem i poptávkou</small>
         </div>
         <button type="button" class="chat__close" id="chatClose" aria-label="Zavřít chat">
