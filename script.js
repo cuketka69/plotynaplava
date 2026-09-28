@@ -178,110 +178,6 @@ updateActiveNav();
   all.forEach((el) => obs.observe(el));
 })();
 
-/* ===== KARUSEL RECENZÍ ===== */
-(() => {
-  const track = document.getElementById("reviewsTrack");
-  const dotsWrap = document.getElementById("reviewDots");
-  const prevBtn = document.getElementById("reviewPrev");
-  const nextBtn = document.getElementById("reviewNext");
-  if (!track || !dotsWrap) return;
-
-  const cards = [...track.children];
-
-  // počet karet ve výřezu = kolik se jich vejde do šířky tracku
-  const perView = () => {
-    const cw = cards[0].getBoundingClientRect().width;
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    return Math.max(1, Math.round((track.clientWidth + gap) / (cw + gap)));
-  };
-
-  let pages = 1;
-
-  const currentPage = () =>
-    Math.min(pages - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)));
-
-  const goToPage = (page) =>
-    track.scrollTo({ left: page * track.clientWidth, behavior: "smooth" });
-
-  const buildDots = () => {
-    pages = Math.ceil(cards.length / perView());
-    dotsWrap.innerHTML = "";
-    for (let i = 0; i < pages; i++) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-label", `Stránka recenzí ${i + 1}`);
-      b.addEventListener("click", () => goToPage(i));
-      dotsWrap.appendChild(b);
-    }
-    syncActive();
-  };
-
-  const syncActive = () => {
-    const active = currentPage();
-    [...dotsWrap.children].forEach((d, i) =>
-      d.classList.toggle("is-active", i === active)
-    );
-    if (prevBtn) prevBtn.disabled = pages <= 1;
-    if (nextBtn) nextBtn.disabled = pages <= 1;
-  };
-
-  let raf = null;
-  track.addEventListener("scroll", () => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      syncActive();
-      raf = null;
-    });
-  });
-
-  let rt = null;
-  window.addEventListener("resize", () => {
-    clearTimeout(rt);
-    rt = setTimeout(() => {
-      buildDots();
-      start();
-    }, 150);
-  });
-
-  /* --- automatické posouvání dokola --- */
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DELAY = 4500;
-  let timer = null;
-
-  const next = () => {
-    goToPage((currentPage() + 1) % pages); // po poslední stránce zpět na začátek
-  };
-  const previous = () => goToPage((currentPage() - 1 + pages) % pages);
-  prevBtn?.addEventListener("click", previous);
-  nextBtn?.addEventListener("click", next);
-  const stop = () => {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-  };
-  const start = () => {
-    stop();
-    if (pages > 1) timer = setInterval(next, DELAY);
-  };
-
-  // pauza při najetí / dotyku / ovládání z klávesnice, pak zase rozjet
-  ["pointerenter", "pointerdown", "focusin"].forEach((ev) =>
-    track.addEventListener(ev, stop)
-  );
-  ["pointerleave", "pointerup", "focusout"].forEach((ev) =>
-    track.addEventListener(ev, start)
-  );
-  // pauza, když je karta mimo obrazovku (šetří výkon)
-  document.addEventListener("visibilitychange", () =>
-    document.hidden ? stop() : start()
-  );
-
-  buildDots();
-  start();
-})();
-
 /* ===== ANIMOVANÁ POČÍTADLA ===== */
 const stats = [...document.querySelectorAll(".stat__num")];
 if (stats.length) {
@@ -323,6 +219,7 @@ if (ba) {
   const before = document.getElementById("baBefore");
   const beforeImg = before.querySelector("img");
   const handle = document.getElementById("baHandle");
+  const grip = handle.querySelector(".ba__grip");
   const range = document.getElementById("baRange");
 
   // šířka vnitřního obrázku = šířka celého rámečku, aby se "před" neořezával jinak
@@ -344,12 +241,20 @@ if (ba) {
   let dragging = false;
   ba.addEventListener("pointerdown", (e) => {
     dragging = true;
+    grip.classList.add("is-active");
     moveTo(e.clientX);
   });
   window.addEventListener("pointermove", (e) => {
     if (dragging) moveTo(e.clientX);
   });
-  window.addEventListener("pointerup", () => (dragging = false));
+  window.addEventListener("pointerup", () => {
+    dragging = false;
+    grip.classList.remove("is-active");
+  });
+  window.addEventListener("pointercancel", () => {
+    dragging = false;
+    grip.classList.remove("is-active");
+  });
 
   // klávesnice / přístupnost
   range.addEventListener("input", () => setPos(+range.value));
@@ -364,51 +269,44 @@ if (ba) {
 }
 
 /* ===== LIGHTBOX GALERIE ===== */
-const lazyBackgrounds = [...document.querySelectorAll("[data-bg]")];
-const loadBackground = (el) => {
-  if (el.dataset.bgLoaded) return;
-  el.style.backgroundImage = `url("${el.dataset.bg}")`;
-  el.dataset.bgLoaded = "true";
-};
+const backgroundElements = [...document.querySelectorAll("[data-bg]")];
+backgroundElements.forEach((el) => {
+  if (!el.dataset.bgLoaded) {
+    el.style.backgroundImage = `url("${el.dataset.bg}")`;
+    el.dataset.bgLoaded = "true";
+  }
+});
 
-if ("IntersectionObserver" in window) {
-  const backgroundObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      loadBackground(entry.target);
-      observer.unobserve(entry.target);
-    });
-  }, { rootMargin: "700px 0px" });
-  lazyBackgrounds.forEach((el) => backgroundObserver.observe(el));
-} else {
-  lazyBackgrounds.forEach(loadBackground);
-}
-
-const galleryImgs = [...document.querySelectorAll(".gallery__img, .card__img, .about__img")];
+const galleryImgs = [...document.querySelectorAll(".gallery__img")];
+const standaloneImgs = [...document.querySelectorAll(".card__img, .about__img")];
+const lightboxImgs = [...galleryImgs, ...standaloneImgs];
 const lb = document.getElementById("lightbox");
 
-if (lb && galleryImgs.length) {
+if (lb && lightboxImgs.length) {
   const lbImg = document.getElementById("lbImg");
   const lbCounter = document.getElementById("lbCounter");
   // získání URL z inline stylu background-image
-  const sources = galleryImgs.map((el) => {
+  const getSource = (el) => {
     if (el.dataset.bg) return el.dataset.bg;
     if (el.tagName === "IMG") return el.currentSrc || el.src;
     const m = el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
     return m ? m[1] : "";
-  });
+  };
   let current = 0;
+  let activeImgs = galleryImgs;
   let single = false; // jednotlivý obrázek bez šipek (karty Naše služby)
 
   const show = (i) => {
-    current = (i + sources.length) % sources.length;
-    lbImg.src = sources[current];
-    lbCounter.textContent = `${current + 1} / ${sources.length}`;
+    current = (i + activeImgs.length) % activeImgs.length;
+    lbImg.src = getSource(activeImgs[current]);
+    lbCounter.textContent = `${current + 1} / ${activeImgs.length}`;
   };
-  const open = (i, singleMode = false) => {
+  const open = (el, singleMode = false) => {
     single = singleMode;
+    activeImgs = singleMode ? [el] : galleryImgs;
+    current = Math.max(0, activeImgs.indexOf(el));
     lb.classList.toggle("is-single", single); // skryje šipky + počítadlo
-    show(i);
+    show(current);
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -419,9 +317,9 @@ if (lb && galleryImgs.length) {
     document.body.style.overflow = "";
   };
 
-  galleryImgs.forEach((el, i) =>
+  lightboxImgs.forEach((el) =>
     // obrázky z karet (Naše služby) otevři jako jednotlivé, bez přepínání
-    el.addEventListener("click", () => open(i, el.classList.contains("card__img") || el.classList.contains("about__img")))
+    el.addEventListener("click", () => open(el, el.classList.contains("card__img") || el.classList.contains("about__img")))
   );
   document.getElementById("lbClose").addEventListener("click", close);
   document.getElementById("lbPrev").addEventListener("click", (e) => {
@@ -445,11 +343,8 @@ if (lb && galleryImgs.length) {
     if (e.key === "ArrowRight") show(current + 1);
   });
 }
-
 /* ===== POPTÁVKOVÝ FORMULÁŘ ===== */
-// Pro reálné odesílání e-mailem si zdarma vytvořte endpoint na https://formspree.io
-// a vložte jeho adresu níže (např. "https://formspree.io/f/abcdwxyz").
-// Dokud zůstane prázdný, formulář otevře připravený e-mail v poštovním klientovi.
+// Formulář odesílá JSON do zabezpečeného veřejného FormMail endpointu.
 const FORMMAIL_ENDPOINT = "https://dashboard.webilio.cz/api/public/formmail";
 const FORMMAIL_SITE_ID = "cc7ea04a-1644-45a6-af65-b4c4a21a5d1b";
 const FORMMAIL_WEB = "Ploty Náplava";
@@ -460,6 +355,8 @@ const status = document.getElementById("formStatus");
 const formAlert = document.getElementById("formAlert");
 const formAlertText = document.getElementById("formAlertText");
 const formAlertClose = document.getElementById("formAlertClose");
+
+const uiCopy = () => window.siteCopy || {};
 
 if (form) {
   let formAlertTimer;
@@ -478,12 +375,144 @@ if (form) {
   const showFormAlert = (labels, firstField) => {
     if (!formAlert || !formAlertText) return;
     clearTimeout(formAlertTimer);
-    formAlertText.textContent = `Doplňte prosím: ${labels.join(", ")}.`;
+    formAlertText.textContent = uiCopy().form.fill.replace("{fields}", labels.join(", "));
     formAlert.classList.add("is-visible");
     formAlert.setAttribute("aria-hidden", "false");
     firstField?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => firstField?.focus({ preventScroll: true }), 250);
     formAlertTimer = setTimeout(hideFormAlert, 7000);
+  };
+
+
+  const attachmentInput = document.getElementById("prilohy");
+  const MAX_ATTACHMENT_COUNT = 5;
+  const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+  const MAX_ATTACHMENT_TOTAL_BYTES = 20 * 1024 * 1024;
+  const allowedExtensions = new Set(["jpg", "jpeg", "png", "webp", "pdf"]);
+  const allowedMimeTypes = {
+    jpg: new Set(["image/jpeg"]),
+    jpeg: new Set(["image/jpeg"]),
+    png: new Set(["image/png"]),
+    webp: new Set(["image/webp"]),
+    pdf: new Set(["application/pdf"]),
+  };
+
+  const attachmentHint = document.getElementById("attachmentHint");
+  const attachmentList = document.getElementById("attachmentList");
+  let selectedAttachments = [];
+
+  const attachmentKey = (file) => [file.name, file.size, file.lastModified].join(":");
+  const syncAttachmentFiles = () => {
+    if (!attachmentInput || typeof DataTransfer === "undefined") return;
+    const transfer = new DataTransfer();
+    selectedAttachments.forEach((file) => transfer.items.add(file));
+    attachmentInput.files = transfer.files;
+  };
+  const updateAttachmentHint = () => {
+    if (!attachmentHint) return;
+    const count = selectedAttachments.length;
+    const copy = uiCopy().attachments;
+    attachmentHint.textContent = count
+      ? copy.selected.replace("{count}", count).replace("{max}", MAX_ATTACHMENT_COUNT)
+      : copy.hint;
+  };
+  const renderAttachmentList = () => {
+    if (!attachmentList) return;
+    attachmentList.replaceChildren();
+    selectedAttachments.forEach((file, index) => {
+      const row = document.createElement("div");
+      row.className = "attachment-list__item";
+      const name = document.createElement("span");
+      name.className = "attachment-list__name";
+      name.textContent = file.name;
+      const size = document.createElement("span");
+      size.className = "attachment-list__size";
+      size.textContent = file.size >= 1024 * 1024
+        ? (file.size / (1024 * 1024)).toFixed(1) + " MB"
+        : Math.max(1, Math.round(file.size / 1024)) + " KB";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "attachment-list__remove";
+      remove.setAttribute("aria-label", (uiCopy().attachments.remove || "Odebrat soubor ") + file.name);
+      remove.textContent = "×";
+      remove.addEventListener("click", () => {
+        selectedAttachments.splice(index, 1);
+        syncAttachmentFiles();
+        updateAttachmentHint();
+        renderAttachmentList();
+      });
+      row.append(name, size, remove);
+      attachmentList.append(row);
+    });
+    attachmentList.hidden = selectedAttachments.length === 0;
+  };
+  attachmentInput?.addEventListener("change", () => {
+    const incoming = [...attachmentInput.files];
+    const seen = new Set(selectedAttachments.map(attachmentKey));
+    const before = selectedAttachments.length;
+    incoming.forEach((file) => {
+      if (!seen.has(attachmentKey(file)) && selectedAttachments.length < MAX_ATTACHMENT_COUNT) {
+        selectedAttachments.push(file);
+        seen.add(attachmentKey(file));
+      }
+    });
+    syncAttachmentFiles();
+    updateAttachmentHint();
+    renderAttachmentList();
+    if (before + incoming.length > selectedAttachments.length) {
+      setStatus(uiCopy().attachments.max, "error");
+    }
+  });
+  const hasValidSignature = async (file, extension) => {
+    const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const ascii = (start, end) => String.fromCharCode(...bytes.slice(start, end));
+    if (extension === "jpg" || extension === "jpeg") {
+      return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    }
+    if (extension === "png") {
+      return bytes.length >= 8 && bytes.slice(0, 8).every((value, index) => value === [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a][index]);
+    }
+    if (extension === "webp") return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+    if (extension === "pdf") return ascii(0, 5) === "%PDF-";
+    return false;
+  };
+
+  const validateAttachments = async () => {
+    const files = [...(attachmentInput?.files || [])];
+    if (!files.length) return { ok: true, files: [] };
+    if (files.length > MAX_ATTACHMENT_COUNT) return { ok: false, message: uiCopy().attachments.max };
+    const totalBytes = files.reduce((total, file) => total + file.size, 0);
+    if (totalBytes > MAX_ATTACHMENT_TOTAL_BYTES) return { ok: false, message: uiCopy().attachments.total };
+    for (const file of files) {
+      const extension = file.name.toLowerCase().split(".").pop();
+      const typeMatches = !file.type || allowedMimeTypes[extension]?.has(file.type);
+      const valid = allowedExtensions.has(extension) && typeMatches && file.size > 0 && file.size <= MAX_ATTACHMENT_BYTES && await hasValidSignature(file, extension);
+      if (!valid) return { ok: false, message: uiCopy().attachments.invalid.replace("{file}", file.name) };
+    }
+    return { ok: true, files };
+  };
+
+  const validate = async () => {
+    const fields = [
+      { el: document.getElementById("jmeno"), label: document.querySelector('label[for="jmeno"]')?.textContent.replace(/\s*\*\s*$/, "").trim() || "Jméno a příjmení", valid: (el) => el.value.trim().length >= 2 },
+      { el: document.getElementById("telefon"), label: document.querySelector('label[for="telefon"]')?.textContent.replace(/\s*\*\s*$/, "").trim() || "Telefon", valid: (el) => el.value.replace(/\D/g, "").length >= 9 },
+      { el: document.getElementById("email"), label: document.querySelector('label[for="email"]')?.textContent.replace(/\s*\*\s*$/, "").trim() || "E-mail", valid: (el) => el.value.trim() !== "" && el.validity.valid },
+      { el: document.getElementById("souhlas"), label: uiCopy().form.required, valid: (el) => el.checked },
+    ];
+    const invalidFields = fields.filter(({ el, valid }) => {
+      if (!el) return false;
+      const invalid = !valid(el);
+      el.classList.toggle("is-invalid", invalid);
+      el.closest(".gdpr")?.classList.toggle("is-invalid", invalid);
+      return invalid;
+    });
+    const attachmentValidation = await validateAttachments();
+    return {
+      ok: invalidFields.length === 0 && attachmentValidation.ok,
+      invalidFields,
+      attachmentError: attachmentValidation.ok ? "" : attachmentValidation.message,
+      attachments: attachmentValidation.files || [],
+    };
   };
 
   formAlertClose?.addEventListener("click", hideFormAlert);
@@ -496,10 +525,6 @@ if (form) {
       hideFormAlert();
     });
   });
-
-  // Fotky pozemku byly z formuláře odstraněny.
-  const files = [];
-  const clearFiles = () => {};
 
   /* animace odeslání: naplnění tlačítka → fajfka přes obrazovku */
   const overlay = document.getElementById("successOverlay");
@@ -526,52 +551,60 @@ if (form) {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const validation = validate();
+    const validation = await validate();
     if (!validation.ok) {
-      setStatus("Zkontrolujte prosím povinná pole (*) a souhlas.", "error");
-      showFormAlert(
-        validation.invalidFields.map(({ label }) => label),
-        validation.invalidFields[0]?.el
-      );
+      if (validation.attachmentError) {
+        setStatus(validation.attachmentError, "error");
+        attachmentInput?.classList.add("is-invalid");
+        attachmentInput?.focus();
+      } else {
+        setStatus(uiCopy().form.required, "error");
+        showFormAlert(
+          validation.invalidFields.map(({ label }) => label),
+          validation.invalidFields[0]?.el
+        );
+      }
       return;
     }
 
     const data = Object.fromEntries(new FormData(form).entries());
     const btn = form.querySelector(".form__submit");
 
-    // FormMail očekává JSON; soubory posíláme jako názvy, protože tento endpoint není multipart upload.
     const rawFields = Object.fromEntries(
       [...new FormData(form).entries()]
-        .filter(([key, value]) => key !== "fotky" && typeof value === "string")
+        .filter(([, value]) => typeof value === "string")
         .map(([key, value]) => [key, value.trim()])
     );
     const fullPhone = String(data.telefonPredvolba || "+420") + " " + String(data.telefon || "");
-    const payload = {
-      site_id: FORMMAIL_SITE_ID,
-      web: FORMMAIL_WEB,
-      domain: FORMMAIL_DOMAIN,
-      name: data.jmeno?.trim() || "",
-      email: data.email?.trim() || "",
-      phone: fullPhone.trim(),
-      message: data.zprava?.trim() || "",
-      service: data.typ?.trim() || "",
-      ...rawFields,
-      phone: fullPhone.trim(),
-      message: data.zprava?.trim() || "",
-    };
+    const multipart = new FormData();
+    multipart.append("site_id", FORMMAIL_SITE_ID);
+    multipart.append("web", FORMMAIL_WEB);
+    multipart.append("domain", FORMMAIL_DOMAIN);
+    multipart.append("name", data.jmeno?.trim() || "");
+    multipart.append("email", data.email?.trim() || "");
+    multipart.append("phone", fullPhone.trim());
+    multipart.append("message", data.zprava?.trim() || "");
+    multipart.append("service", data.typ?.trim() || "");
+
+    const standardKeys = new Set(["jmeno", "email", "telefonPredvolba", "telefon", "zprava", "typ"]);
+    Object.entries(rawFields).forEach(([key, value]) => {
+      if (!standardKeys.has(key)) multipart.append(key, value);
+    });
+    validation.attachments.forEach((file) => {
+      multipart.append("attachments", file, file.name);
+    });
 
     if (btn.disabled) return;
 
     try {
       btn.disabled = true;
-      setStatus("Odesílám…", "");
+      setStatus(uiCopy().form.sending, "");
       const response = await fetch(FORMMAIL_ENDPOINT, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        body: multipart,
       });
       const responseData = await response.json().catch(() => ({}));
       if (!response.ok || responseData.ok === false || responseData.success === false) {
@@ -580,11 +613,14 @@ if (form) {
 
       await playSuccess(btn);
       form.reset();
-      clearFiles();
-      setStatus("Děkujeme! Vaši poptávku jsme přijali a brzy se ozveme.", "success");
+      selectedAttachments = [];
+      syncAttachmentFiles();
+      updateAttachmentHint();
+      renderAttachmentList();
+      setStatus(uiCopy().form.success, "success");
     } catch (error) {
       setStatus(
-        error.message || "Odeslání se nezdařilo. Zavolejte nám prosím na +420 737 803 040.",
+        error.message || uiCopy().form.error || "Odeslání se nezdařilo. Zavolejte nám prosím na +420 737 803 040.",
         "error"
       );
     } finally {
@@ -643,7 +679,7 @@ if (form) {
   // AI odpovědi a konverzace zajišťuje Webilio server podle site_key.
   let conversationId = "";
 
-  const askClaude = async (msgs) => {
+  const askWebilioChat = async (msgs) => {
     const res = await fetch(
       "https://dashboard.webilio.cz/api/public/ai-chat/message?site_key=plotynaplava",
       {
@@ -682,7 +718,7 @@ if (form) {
     if (!greeted) {
       greeted = true;
       addMsg(
-        "Dobrý den! 👋 Pomohu vám vybrat plot, bránu nebo branku a připravit nezávaznou poptávku. S čím vám mohu pomoci?",
+        uiCopy().chat.greeting,
         "bot"
       );
     }
@@ -738,12 +774,12 @@ if (form) {
 
     const typing = document.createElement("div");
     typing.className = "chat__msg chat__msg--bot chat__msg--typing";
-    typing.textContent = "Píšu…";
+    typing.textContent = uiCopy().chat.typing;
     list.appendChild(typing);
     list.scrollTop = list.scrollHeight;
 
     try {
-      const reply = await askClaude(history);
+      const reply = await askWebilioChat(history);
       typing.remove();
       if (reply) {
         addMsg(reply, "bot");
@@ -754,7 +790,7 @@ if (form) {
     } catch (err) {
       typing.remove();
       addMsg(
-        "Omlouvám se, teď se nemohu spojit. Zavolejte nám prosím na +420 737 803 040 nebo napište na radecek.nevaril64@gmail.com.",
+        uiCopy().chat.error,
         "bot"
       );
     } finally {
@@ -833,17 +869,7 @@ if (form) {
       if (mapFrame.src) return;
       mapFrame.src = mapFrame.dataset.src;
     };
-
-    if ("IntersectionObserver" in window) {
-      const mapObserver = new IntersectionObserver((entries, observer) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        loadMap();
-        observer.disconnect();
-      }, { rootMargin: "1200px 0px" });
-      mapObserver.observe(mapFrame);
-    } else {
-      loadMap();
-    }
+    loadMap();
   }
 
   const nav = document.getElementById("mapNav");
@@ -859,5 +885,35 @@ if (form) {
       window.open(nav.href, "_blank", "noopener");
       nav.classList.remove("is-filling");
     }, 720);
+  });
+})();
+
+/* ===== FAQ ACCORDION ===== */
+(() => {
+  document.querySelectorAll(".faq__item").forEach((item) => {
+    const question = item.querySelector(".faq__q");
+    const toggle = item.querySelector(".faq__toggle");
+    if (!question || !toggle) return;
+
+    const setOpen = (open) => {
+      item.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    question.addEventListener("click", (event) => {
+      if (event.target.closest(".faq__toggle")) return;
+      setOpen(!item.classList.contains("is-open"));
+    });
+
+    toggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      setOpen(!item.classList.contains("is-open"));
+    });
+
+    item.addEventListener("keydown", (event) => {
+      if (event.target !== item || !["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      setOpen(!item.classList.contains("is-open"));
+    });
   });
 })();

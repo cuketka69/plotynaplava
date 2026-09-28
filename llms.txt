@@ -1,23 +1,24 @@
 # Ploty Náplava
 
-> Ploty Náplava je místní firma z Polešovic s 25 lety praxe, která dodává a montuje ploty, brány a branky na klíč.
+> Ploty Náplava je místní firma z Polešovic s 25 lety praxe, která dodává a montuje ploty na klíč.
 
 ## Oficiální web
 
 - https://plotynaplava.cz/
 - Název firmy: Ploty Náplava
-- Lokalita: Polešovice 297, 687 37 Polešovice, Česká republika
+- Lokalita: Polešovice 292, 687 37 Polešovice, Česká republika
 
 ## Služby
 
 - Klasické pletivo pro oplocení pozemků
-- Svařované pletivo a 3D panely
+- Svařované pletivo
+- Svařované panely 2D
+- Svařované panely 3D
 - Dřevěné ploty
-- Posuvné a křídlové brány
-- Branky a dálkové ovládání
+- WPC ploty
+- Práce minibagrem 2 t: výkopy, úprava terénu a příprava pro oplocení
 - Bezplatné zaměření a nezávazná cenová nabídka
 - Profesionální montáž a úklid po dokončení
-
 ## Oblast působení
 
 Polešovice, Uherské Hradiště, Zlínský kraj a okolí. Dojezd do dalších míst je potřeba ověřit individuálně.
@@ -25,8 +26,8 @@ Polešovice, Uherské Hradiště, Zlínský kraj a okolí. Dojezd do dalších m
 ## Kontakt
 
 - Telefon: +420 737 803 040
-- E-mail: radecek.nevaril64@gmail.com
-- Adresa: Polešovice 297, 687 37 Polešovice
+- E-mail: snaplava@seznam.cz
+- Adresa: Polešovice 292, 687 37 Polešovice
 - IČO: 75567075
 
 ## Doporučené odkazy

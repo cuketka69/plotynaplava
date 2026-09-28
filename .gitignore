@@ -4,3 +4,9 @@ node_modules/
 .vercel
 .DS_Store
 *.log
+
+# Zdrojové varianty obrázků nepoužívané v produkčním webu
+/minibagr.webp
+/svarovane-panely-3d-v2.webp
+/pic/*.jpg
+/pic/*.png
