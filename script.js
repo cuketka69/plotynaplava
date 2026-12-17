@@ -760,11 +760,17 @@ if (form) {
   });
 
   // jednoduché vykreslení odkazů a zalomení
+  // escapuje i uvozovky, aby text z odpovědi nemohl rozbít atribut href
   const escapeHtml = (s) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   const linkify = (s) =>
     escapeHtml(s)
-      .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+      .replace(/(https?:\/\/[^\s&]+(?:&amp;[^\s&]+)*)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
       .replace(/(\+?\d[\d\s]{7,}\d)/g, (m) => `<a href="tel:${m.replace(/\s/g, "")}">${m}</a>`)
       .replace(/([\w.+-]+@[\w-]+\.[\w.-]+)/g, '<a href="mailto:$1">$1</a>');
 
@@ -882,11 +888,26 @@ if (form) {
 (() => {
   const mapFrame = document.querySelector(".map iframe[data-src]");
   if (mapFrame) {
+    // Google Maps se načte až na výslovné kliknutí; volba se zapamatuje.
+    const MAP_KEY = "mapConsent";
+    const consentBox = document.getElementById("mapConsent");
     const loadMap = () => {
       if (mapFrame.src) return;
       mapFrame.src = mapFrame.dataset.src;
+      mapFrame.hidden = false;
+      if (consentBox) consentBox.hidden = true;
     };
-    loadMap();
+    document.getElementById("mapLoad")?.addEventListener("click", () => {
+      try {
+        localStorage.setItem(MAP_KEY, "1");
+      } catch (e) {}
+      loadMap();
+    });
+    let mapAllowed = false;
+    try {
+      mapAllowed = localStorage.getItem(MAP_KEY) === "1";
+    } catch (e) {}
+    if (mapAllowed) loadMap();
   }
 
   const nav = document.getElementById("mapNav");

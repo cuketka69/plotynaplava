@@ -115,12 +115,10 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/montserrat-latin.woff2" crossorigin />
   <link rel="preload" as="image" href="hero.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="panacekuvod.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="logo.webp" fetchpriority="high" />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
     if (window.location.pathname.toLowerCase().endsWith("/index.html")) {
       window.history.replaceState(
@@ -133,7 +131,7 @@
     }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=47" />
+  <link rel="stylesheet" href="styles.css?v=48" />
 </head>
 <body>
 
@@ -630,11 +628,16 @@
 
   <!-- ===== MAPA ===== -->
   <section class="map" id="mapa" aria-label="Kde nás najdete">
+    <!-- Mapa Google se načte až po kliknutí (GDPR – bez souhlasu se Googlu nic neposílá) -->
+    <div class="map__consent" id="mapConsent">
+      <p class="map__consent-text" id="mapConsentText">Mapa se načítá ze služby Google Maps. Po jejím zobrazení Google získá vaši IP adresu.</p>
+      <button type="button" class="btn btn--light map__load" id="mapLoad">ZOBRAZIT MAPU</button>
+    </div>
     <iframe
       data-src="https://www.google.com/maps?q=Pole%C5%A1ovice%20292%2C%20687%2037%20Pole%C5%A1ovice&t=k&z=16&output=embed"
       title="Mapa – Ploty Náplava, Polešovice 292"
-      loading="eager"
-      referrerpolicy="no-referrer-when-downgrade"
+      referrerpolicy="strict-origin-when-cross-origin"
+      hidden
       allowfullscreen></iframe>
     <noscript>
       <p><a href="https://www.google.com/maps?q=Pole%C5%A1ovice%20292%2C%20687%2037%20Pole%C5%A1ovice" target="_blank" rel="noopener">Otevřít mapu v Google Maps</a></p>
@@ -794,8 +797,8 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="i18n.js?v=5"></script>
-  <script src="script.js?v=36"></script>
+  <script src="vendor/lenis.min.js?v=1.1.13"></script>
+  <script src="i18n.js?v=6"></script>
+  <script src="script.js?v=37"></script>
 </body>
 </html>
