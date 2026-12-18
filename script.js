@@ -1063,3 +1063,40 @@ if (form) {
   window.addEventListener("resize", queue);
   update();
 })();
+
+
+/* ===== MINIBAGR: bagrování řízené scrollováním =====
+   Pořadí snímků: rameno nahoře → kopání (původní foto) → lžíce plná hlíny → vysypání na hromadu.
+   Snímek drží většinu úseku a jen krátce se prolne s dalším, aby rameno „necukalo“ přes sebe. */
+(() => {
+  const box = document.getElementById("dig");
+  if (!box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const frames = [...box.querySelectorAll(".dig__frame")];
+  if (frames.length < 2) return;
+  box.classList.add("is-animated");
+  const last = frames.length - 1;
+  const smooth = (x) => x * x * (3 - 2 * x);
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const r = box.getBoundingClientRect();
+    const vh = window.innerHeight;
+    // 0 = obrázek se právě vynořil dole, 1 = odjíždí nahoře
+    const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+    const f = Math.min(1, Math.max(0, (p - 0.12) / 0.7)) * last;
+    const i = Math.min(last, Math.floor(f));
+    const frac = f - i;
+    const blend = smooth(Math.min(1, Math.max(0, (frac - 0.65) / 0.35)));
+    frames.forEach((img, k) => {
+      let o = 0;
+      if (k === i) o = 1;
+      else if (k === i + 1) o = blend;
+      img.style.opacity = o.toFixed(3);
+      img.style.zIndex = k === i + 1 ? 2 : k === i ? 1 : 0;
+    });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  update();
+})();
