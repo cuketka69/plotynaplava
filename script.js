@@ -692,22 +692,30 @@ if (form) {
   const sendButton = form.querySelector(".chat__send");
   if (!root || !toggle || !form) return;
 
-  // Bublina se u spodku stránky zvedne nad spodní pruh patičky.
+  // Bublina se zvedne nad spodní pruh patičky a nad otevřené okénko cookies,
+  // aby nic z toho nepřekrývala (obojí sedí ve stejném rohu).
   const footerBottom = document.querySelector(".footer__bottom");
-  if (footerBottom) {
-    let liftQueued = false;
-    const updateLift = () => {
-      liftQueued = false;
-      const lift = Math.max(0, window.innerHeight - footerBottom.getBoundingClientRect().top);
-      root.style.setProperty("--chat-lift", `${Math.round(lift)}px`);
-    };
-    const queueLift = () => {
-      if (!liftQueued) { liftQueued = true; requestAnimationFrame(updateLift); }
-    };
-    window.addEventListener("scroll", queueLift, { passive: true });
-    window.addEventListener("resize", queueLift);
-    updateLift();
+  const cookiesBar = document.getElementById("cookies");
+  let liftQueued = false;
+  const updateLift = () => {
+    liftQueued = false;
+    let lift = 0;
+    if (footerBottom) lift = Math.max(lift, window.innerHeight - footerBottom.getBoundingClientRect().top);
+    if (cookiesBar && cookiesBar.classList.contains("is-visible") && !cookiesBar.hidden) {
+      const r = cookiesBar.getBoundingClientRect();
+      lift = Math.max(lift, window.innerHeight - r.top - 8);
+    }
+    root.style.setProperty("--chat-lift", `${Math.round(lift)}px`);
+  };
+  const queueLift = () => {
+    if (!liftQueued) { liftQueued = true; requestAnimationFrame(updateLift); }
+  };
+  window.addEventListener("scroll", queueLift, { passive: true });
+  window.addEventListener("resize", queueLift);
+  if (cookiesBar) {
+    new MutationObserver(queueLift).observe(cookiesBar, { attributes: true, attributeFilter: ["class", "hidden"] });
   }
+  updateLift();
 
   // AI odpovědi a konverzace zajišťuje Webilio server podle site_key.
   let conversationId = "";
