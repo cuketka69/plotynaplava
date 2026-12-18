@@ -116,7 +116,8 @@
   </script>
 
   <link rel="preload" as="font" type="font/woff2" href="fonts/montserrat-latin.woff2" crossorigin />
-  <link rel="preload" as="image" href="stavba/faze-1.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="stavba/faze-1.webp" media="(min-width: 794px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="stavba/m-faze-1.webp" media="(max-width: 793px)" fetchpriority="high" />
   <link rel="preload" as="image" href="logo.webp" fetchpriority="high" />
   <script>
     if (window.location.pathname.toLowerCase().endsWith("/index.html")) {
@@ -130,7 +131,7 @@
     }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=58" />
+  <link rel="stylesheet" href="styles.css?v=60" />
 </head>
 <body>
 
@@ -177,11 +178,26 @@
     <div class="hero__stage">
     <!-- Stavba plotu po fázích: snímky se při scrollování prolínají (řídí script.js) -->
     <div class="hero__frames" aria-hidden="true">
-      <img class="hero__frame" src="stavba/faze-1.webp" alt="" width="1816" height="866" fetchpriority="high" decoding="async" />
-      <img class="hero__frame" src="stavba/faze-2.webp" alt="" width="1816" height="866" decoding="async" />
-      <img class="hero__frame" src="stavba/faze-3.webp" alt="" width="1816" height="866" decoding="async" />
-      <img class="hero__frame" src="stavba/faze-4.webp" alt="" width="1816" height="866" decoding="async" />
-      <img class="hero__frame" src="hero.webp" alt="" width="1816" height="866" decoding="async" />
+      <picture>
+        <source media="(max-width: 793px)" srcset="stavba/m-faze-1.webp" width="1024" height="1536" />
+        <img class="hero__frame hero__frame--base" src="stavba/faze-1.webp" alt="" width="1816" height="866" fetchpriority="high" decoding="async" />
+      </picture>
+      <picture>
+        <source media="(max-width: 793px)" srcset="stavba/m-faze-2.webp" width="1024" height="1536" />
+        <img class="hero__frame" src="stavba/faze-2.webp" alt="" width="1816" height="866" decoding="async" />
+      </picture>
+      <picture>
+        <source media="(max-width: 793px)" srcset="stavba/m-faze-3.webp" width="1024" height="1536" />
+        <img class="hero__frame" src="stavba/faze-3.webp" alt="" width="1816" height="866" decoding="async" />
+      </picture>
+      <picture>
+        <source media="(max-width: 793px)" srcset="stavba/m-faze-4.webp" width="1024" height="1536" />
+        <img class="hero__frame" src="stavba/faze-4.webp" alt="" width="1816" height="866" decoding="async" />
+      </picture>
+      <picture>
+        <source media="(max-width: 793px)" srcset="stavba/m-faze-5.webp" width="1024" height="1536" />
+        <img class="hero__frame" src="hero.webp" alt="" width="1816" height="866" decoding="async" />
+      </picture>
     </div>
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="container hero__inner">

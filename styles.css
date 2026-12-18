@@ -1539,7 +1539,7 @@ svg { display: block; }
   object-fit: cover; object-position: 60% 50%; opacity: 0; will-change: opacity, transform;
   transform-origin: 62% 60%;
 }
-.hero__frame:first-child { opacity: 1; }
+.hero__frame--base { opacity: 1; }
 .hero__shade {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -1588,7 +1588,7 @@ svg { display: block; }
   /* Mobil: plot přes celou obrazovku, dole jen nadpis, tlačítko a ukazatel kroků */
   .hero--build { height: 240vh; }
   .hero__stage { height: calc(100svh - 76px); min-height: 0; }
-  .hero__frame { object-position: 45% 55%; transform-origin: 46% 60%; } /* výřez na hlavní sloupek a výplň */
+  .hero__frame { object-position: 50% 50%; transform-origin: 50% 45%; } /* na mobilu se načítají svislé snímky (m-faze-*) */
   .hero__shade {
     background:
       linear-gradient(180deg, rgba(18,20,18,.35) 0%, rgba(18,20,18,0) 18%),
@@ -1622,6 +1622,6 @@ svg { display: block; }
   .hero--build { height: auto; }
   .hero__stage { position: relative; top: 0; height: calc(100vh - 76px); }
   .hero__frame { opacity: 0 !important; }
-  .hero__frame:last-child { opacity: 1 !important; }
+  .hero__frames > picture:last-child .hero__frame { opacity: 1 !important; }
   .hero__build, .hero__hint { display: none; }
 }
