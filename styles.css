@@ -1176,6 +1176,8 @@ svg { display: block; }
   display: grid; place-items: center; position: relative; overflow: hidden;
   box-shadow: 0 10px 30px rgba(0,0,0,.28);
   transition: transform .25s cubic-bezier(.22,.61,.36,1), background .2s, box-shadow .25s;
+  /* u spodku stránky se bublina zvedne nad patičku, aby nezakrývala logo Webilio */
+  translate: 0 calc(-1 * var(--chat-lift, 0px));
 }
 .chat__toggle:hover { background: var(--green-d); transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 34px rgba(0,0,0,.32); }
 .chat.is-open .chat__toggle { opacity: 0; transform: scale(.62); pointer-events: none; transition-delay: .08s; }
