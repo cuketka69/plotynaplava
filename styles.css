@@ -1625,3 +1625,24 @@ svg { display: block; }
   .hero__frames > picture:last-child .hero__frame { opacity: 1 !important; }
   .hero__build, .hero__hint { display: none; }
 }
+
+
+/* ===== HLAVIČKA NAD HERO: průhledná, ztmaví se až pod hero ===== */
+.hero--build { margin-top: -76px; } /* hero zajede pod hlavičku až k hornímu okraji */
+.hero--build .hero__stage { top: 0; height: 100vh; }
+.header { transition: background .35s ease, border-color .35s ease, box-shadow .35s ease; }
+.header.is-over-hero { background: transparent; border-bottom-color: transparent; box-shadow: none; }
+.header::before {
+  content: ""; position: absolute; inset: 0 0 -30px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12,14,12,.55), rgba(12,14,12,0));
+  opacity: 0; transition: opacity .35s ease;
+}
+.header.is-over-hero::before { opacity: 1; }
+.header.is-over-hero .language-select { background: rgba(18,20,18,.35); }
+@media (max-width: 793px) {
+  .hero--build .hero__stage { height: 100svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero--build .hero__stage { top: 0; height: 100vh; }
+}
+.header.is-over-hero:has(.nav.is-open), .header.is-over-hero:has(.language-switcher.is-open) { background: var(--dark); } /* otevřené menu = plná lišta */

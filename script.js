@@ -997,7 +997,14 @@ if (form) {
 (() => {
   const header = document.getElementById("header");
   if (header) {
-    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    // Nad hero sekcí je lišta průhledná, ztmaví se až po odscrollování pod hero.
+    const heroBuild = document.querySelector(".hero--build");
+    const onScroll = () => {
+      const overHero = heroBuild ? heroBuild.getBoundingClientRect().bottom > header.offsetHeight + 1 : false;
+      header.classList.toggle("is-over-hero", overHero);
+      header.classList.toggle("is-scrolled", !overHero && window.scrollY > 8);
+    };
+    window.addEventListener("resize", onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
   }
