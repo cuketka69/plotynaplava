@@ -116,8 +116,7 @@
   </script>
 
   <link rel="preload" as="font" type="font/woff2" href="fonts/montserrat-latin.woff2" crossorigin />
-  <link rel="preload" as="image" href="hero.webp" fetchpriority="high" />
-  <link rel="preload" as="image" href="panacekuvod.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="stavba/faze-1.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="logo.webp" fetchpriority="high" />
   <script>
     if (window.location.pathname.toLowerCase().endsWith("/index.html")) {
@@ -131,7 +130,7 @@
     }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=52" />
+  <link rel="stylesheet" href="styles.css?v=53" />
 </head>
 <body>
 
@@ -174,10 +173,17 @@
   </header>
 
   <!-- ===== HERO ===== -->
-  <section class="hero" id="uvod">
-    <div class="hero__media" aria-hidden="true">
-      <img class="hero__mascot" src="panacekuvod.webp" alt="" width="1024" height="1536" fetchpriority="high" decoding="async" />
+  <section class="hero hero--build" id="uvod">
+    <div class="hero__stage">
+    <!-- Stavba plotu po fázích: snímky se při scrollování prolínají (řídí script.js) -->
+    <div class="hero__frames" aria-hidden="true">
+      <img class="hero__frame" src="stavba/faze-1.webp" alt="" width="1816" height="866" fetchpriority="high" decoding="async" />
+      <img class="hero__frame" src="stavba/faze-2.webp" alt="" width="1816" height="866" decoding="async" />
+      <img class="hero__frame" src="stavba/faze-3.webp" alt="" width="1816" height="866" decoding="async" />
+      <img class="hero__frame" src="stavba/faze-4.webp" alt="" width="1816" height="866" decoding="async" />
+      <img class="hero__frame" src="hero.webp" alt="" width="1816" height="866" decoding="async" />
     </div>
+    <div class="hero__shade" aria-hidden="true"></div>
     <div class="container hero__inner">
       <div class="hero__content">
         <h1 class="hero__title">STAVÍME PLOTY,<br /><span class="accent">KTERÉ VYDRŽÍ</span></h1>
@@ -221,13 +227,26 @@
         </div>
       </div>
 
-      <img class="hero__mobile-mascot" src="panacekuvod.webp" alt="" width="1024" height="1536" loading="eager" decoding="async" />
       <div class="hero__badge">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         <span>Působíme na Moravě&nbsp;<br />a okolí.</span>
         <img class="hero__mobile-image" src="mobile.webp" alt="Ploty Náplava – naše působení a tým" width="1536" height="1024" loading="eager" decoding="async" />
         <img class="hero__badge-map" src="map.webp" alt="Mapa Moravy" width="1536" height="1024" loading="eager" decoding="async" />
       </div>
+    </div>
+    <div class="hero__build" aria-hidden="true">
+      <div class="container">
+        <ol class="hero__steps">
+          <li class="is-active"><span class="hero__step-label">Vytyčení</span></li>
+          <li><span class="hero__step-label">Základ</span></li>
+          <li><span class="hero__step-label">Sloupky</span></li>
+          <li><span class="hero__step-label">Výplň</span></li>
+          <li><span class="hero__step-label">Hotovo</span></li>
+        </ol>
+        <div class="hero__bar"><i></i></div>
+      </div>
+    </div>
+    <div class="hero__hint" aria-hidden="true"><span></span></div>
     </div>
   </section>
 
@@ -801,7 +820,7 @@
   </div>
 
   <script src="vendor/lenis.min.js?v=1.1.13"></script>
-  <script src="i18n.js?v=10"></script>
-  <script src="script.js?v=38"></script>
+  <script src="i18n.js?v=11"></script>
+  <script src="script.js?v=39"></script>
 </body>
 </html>

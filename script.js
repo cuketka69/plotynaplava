@@ -978,3 +978,65 @@ if (form) {
     });
   });
 })();
+
+/* ===== MODERNIZACE: stín hlavičky + dokreslení časové osy postupu ===== */
+(() => {
+  const header = document.getElementById("header");
+  if (header) {
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  const grid = document.querySelector(".process__grid");
+  if (grid) {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      grid.classList.add("is-drawn");
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { grid.classList.add("is-drawn"); io.disconnect(); } });
+      }, { threshold: 0.35 });
+      io.observe(grid);
+    }
+  }
+})();
+
+/* ===== HERO: stavba plotu řízená scrollováním ===== */
+(() => {
+  const hero = document.querySelector(".hero--build");
+  if (!hero) return;
+  const stage = hero.querySelector(".hero__stage");
+  const framesBox = hero.querySelector(".hero__frames");
+  const frames = [...hero.querySelectorAll(".hero__frame")];
+  const steps = [...hero.querySelectorAll(".hero__steps li")];
+  const bar = hero.querySelector(".hero__bar i");
+  const hint = hero.querySelector(".hero__hint");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || frames.length < 2) return;
+
+  const last = frames.length - 1;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const rect = hero.getBoundingClientRect();
+    const travel = hero.offsetHeight - stage.offsetHeight;
+    const p = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 1;
+    // posledních 12 % dráhy zůstane hotový plot, než scéna odjede
+    const f = Math.min(1, p / 0.88) * last;
+    frames.forEach((img, i) => {
+      if (i === 0) return;
+      img.style.opacity = Math.min(1, Math.max(0, f - (i - 1))).toFixed(3);
+    });
+    framesBox.style.transform = `scale(${(1.1 - 0.1 * p).toFixed(4)})`;
+    const current = Math.min(last, Math.round(f));
+    steps.forEach((li, i) => {
+      li.classList.toggle("is-active", i === current);
+      li.classList.toggle("is-done", i < current);
+    });
+    if (bar) bar.style.transform = `scaleX(${(f / last).toFixed(4)})`;
+    if (hint) hint.classList.toggle("is-hidden", p > 0.03);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  update();
+})();
