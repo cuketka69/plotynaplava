@@ -1533,10 +1533,11 @@ svg { display: block; }
   position: sticky; top: 76px; height: calc(100vh - 76px); min-height: 560px;
   overflow: hidden; isolation: isolate;
 }
-.hero__frames { position: absolute; inset: 0; z-index: -2; transform-origin: 62% 60%; will-change: transform; }
+.hero__frames { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 .hero__frame {
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none;
-  object-fit: cover; object-position: 60% 50%; opacity: 0; will-change: opacity;
+  object-fit: cover; object-position: 60% 50%; opacity: 0; will-change: opacity, transform;
+  transform-origin: 62% 60%;
 }
 .hero__frame:first-child { opacity: 1; }
 .hero__shade {
@@ -1583,21 +1584,47 @@ svg { display: block; }
   .hero--build .hero__badge { display: none; }
 }
 @media (max-width: 793px) {
-  .hero--build { height: 230vh; }
-  .hero__stage { height: calc(100svh - 76px); min-height: 0; }
-  .hero__frame { object-position: 72% 50%; }
-  .hero__shade {
-    background:
-      linear-gradient(180deg, rgba(18,20,18,.9) 0%, rgba(18,20,18,.72) 45%, rgba(18,20,18,.25) 70%, rgba(18,20,18,.8) 100%);
+  /* Mobil: text nahoře v kompaktním pruhu, pod ním fotka stavby bez ztmavení */
+  .hero--build { height: 240vh; }
+  .hero__stage {
+    height: calc(100svh - 76px); min-height: 0;
+    display: flex; flex-direction: column; background: #121412;
   }
-  .hero--build .hero__inner { padding: 28px 18px 120px; justify-content: flex-start; align-items: stretch; }
+  .hero--build .hero__inner {
+    order: 1; flex: 0 0 auto; height: auto; min-height: 0;
+    padding: 26px 18px 22px; display: block;
+  }
+  .hero--build .hero__content { max-width: none; }
+  .hero--build .hero__title { font-size: clamp(1.9rem, 8.4vw, 2.7rem); line-height: 1.02; }
+  .hero--build .hero__title br { display: block; }
+  .hero--build .hero__lead { margin: 12px 0 18px; font-size: .95rem; color: rgba(255,255,255,.72); }
+  .hero--build .hero__lead br { display: none; }
   .hero--build .hero__features { display: none; }
-  .hero--build .hero__lead { margin: 14px 0 22px; }
+  .hero--build .hero__actions { flex-direction: row; align-items: stretch; gap: 10px; }
+  .hero--build .hero__actions .btn { flex: 1 1 0; width: auto; padding: 13px 12px; font-size: .74rem; justify-content: center; }
+  .hero--build .hero__actions .btn svg { width: 16px; height: 16px; }
+
+  .hero__frames {
+    order: 2; position: relative; inset: auto; flex: 1 1 auto; min-height: 0;
+    overflow: hidden; border-radius: 18px 18px 0 0; margin: 0 10px;
+  }
+  .hero__frame { object-position: 64% 55%; }
+  .hero__shade { display: none; }
+  .hero__frames::after { /* jen spodní pruh pro čitelnost ukazatele kroků */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
+    background: linear-gradient(0deg, rgba(18,20,18,.82), rgba(18,20,18,0));
+  }
   .hero__hint { display: none; }
-  .hero__build { bottom: 22px; }
-  .hero__build .container { padding-right: 86px; } /* místo pro bublinu chatu */
-  .hero__steps { gap: 6px; }
-  .hero__steps li { font-size: .58rem; letter-spacing: .06em; }
+  .hero__build { bottom: 18px; }
+  .hero__build .container { padding: 0 86px 0 28px; } /* vpravo místo pro bublinu chatu */
+  .hero__steps { gap: 4px; }
+  .hero__steps li { font-size: .56rem; letter-spacing: .05em; }
+  .hero__steps li::before { width: 8px; height: 8px; margin-bottom: 7px; }
+}
+@media (max-width: 380px) {
+  .hero--build .hero__actions .btn { font-size: .68rem; padding: 12px 8px; }
+  .hero__steps li { font-size: 0; }
+  .hero__steps li.is-active { font-size: .56rem; }
 }
 @media (max-height: 700px) and (min-width: 794px) {
   .hero--build .hero__features { display: none; }

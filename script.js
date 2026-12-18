@@ -1034,7 +1034,9 @@ if (form) {
       if (i === 0) return;
       img.style.opacity = Math.min(1, Math.max(0, f - (i - 1))).toFixed(3);
     });
-    framesBox.style.transform = `scale(${(1.1 - 0.1 * p).toFixed(4)})`;
+    // pomalé „přiblížení“ – škálují se samotné snímky, rámeček zůstává (na mobilu má zaoblené rohy)
+    const zoom = `scale(${(1.1 - 0.1 * p).toFixed(4)})`;
+    frames.forEach((img) => { img.style.transform = zoom; });
     const current = Math.min(last, Math.round(f));
     steps.forEach((li, i) => {
       li.classList.toggle("is-active", i === current);
