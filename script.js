@@ -696,6 +696,7 @@ if (form) {
   // aby nic z toho nepřekrývala (obojí sedí ve stejném rohu).
   const footerBottom = document.querySelector(".footer__bottom");
   const cookiesBar = document.getElementById("cookies");
+  const heroSteps = document.querySelector(".hero__build");
   let liftQueued = false;
   const updateLift = () => {
     liftQueued = false;
@@ -704,6 +705,11 @@ if (form) {
     if (cookiesBar && cookiesBar.classList.contains("is-visible") && !cookiesBar.hidden) {
       const r = cookiesBar.getBoundingClientRect();
       lift = Math.max(lift, window.innerHeight - r.top - 8);
+    }
+    // ukazatel fází stavby v hero vede přes celou šířku – bublina se nad něj zvedne
+    if (heroSteps) {
+      const h = heroSteps.getBoundingClientRect();
+      if (h.top < window.innerHeight && h.bottom > 0) lift = Math.max(lift, window.innerHeight - h.top + 6);
     }
     root.style.setProperty("--chat-lift", `${Math.round(lift)}px`);
   };
