@@ -905,6 +905,7 @@ svg { display: block; }
 }
 .footer__ids span { font-size: .84rem; }
 .footer__ids strong { color: #fff; }
+.footer__registered { display: block; margin-top: 4px; color: rgba(255,255,255,.55); }
 
 .footer__bottom {
   border-top: 1px solid rgba(255,255,255,.08); padding: 20px 0; font-size: .82rem;
