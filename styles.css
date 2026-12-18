@@ -913,7 +913,14 @@ svg { display: block; }
 .footer__bottom-ids { color: rgba(255,255,255,.45); }
 .footer__bottom-ids a { color: rgba(255,255,255,.7); }
 .footer__bottom-ids a:hover { color: var(--green); }
-.footer__bottom .footer__credit { display: block; margin-top: 12px; text-align: center; color: rgba(255,255,255,.4); font-size: .78rem; }
+.footer__bottom .footer__credit {
+  display: flex; justify-content: flex-end; align-items: center; gap: 10px;
+  margin-top: 14px; color: rgba(255,255,255,.45); font-size: .82rem;
+}
+.footer__credit a { display: inline-flex; opacity: .85; transition: opacity .2s; }
+.footer__credit a:hover { opacity: 1; }
+.footer__credit img { display: block; height: 20px; width: auto; }
+@media (max-width: 760px) { .footer__bottom .footer__credit { justify-content: center; } }
 
 /* ===== SCROLL REVEAL ===== */
 .reveal {
