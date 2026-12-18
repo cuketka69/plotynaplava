@@ -1,5 +1,27 @@
 ErrorDocument 404 /404.html
 
+# Přesměrování kvůli SEO (jedna adresa pro každou stránku)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # www.plotynaplava.cz → plotynaplava.cz
+  RewriteCond %{HTTP_HOST} ^www\.plotynaplava\.cz$ [NC]
+  RewriteRule ^(.*)$ https://plotynaplava.cz/$1 [R=301,L]
+
+  # /index.html → / (jen při přímém požadavku, ne při interním načtení úvodní stránky)
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ https://plotynaplava.cz/ [R=301,L]
+
+  # staré adresy z předchozího webu → odpovídající sekce nového webu
+  RewriteRule ^sluzby/?$ https://plotynaplava.cz/#sluzby [R=301,NE,L]
+  RewriteRule ^o-nas/?$ https://plotynaplava.cz/#onas [R=301,NE,L]
+  RewriteRule ^kontakt/?$ https://plotynaplava.cz/#kontakt [R=301,NE,L]
+  RewriteRule ^reference/?$ https://plotynaplava.cz/#onas [R=301,NE,L]
+
+  # zbytky starého WordPressu – trvale odstraněno (410)
+  RewriteRule ^(comments/)?feed/?$ - [G,L]
+</IfModule>
+
 # Správné typy souborů (server posílal WebP jako "-e")
 <IfModule mod_mime.c>
   AddType image/webp .webp
